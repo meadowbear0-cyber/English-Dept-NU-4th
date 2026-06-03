@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1a1610">
+<title>Text Detail — NU English</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .detail-hero { background: var(--ink); color: var(--paper); }
+  .detail-hero-inner { max-width: 900px; margin: 0 auto; padding: 36px 32px 32px; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--gold-light); text-decoration: none;
+    margin-bottom: 24px; opacity: 0.85; transition: opacity 0.2s;
+  }
+  .back-btn:hover { opacity: 1; }
+  .detail-type-badge {
+    display: inline-block; font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+    border: 1px solid var(--gold); color: var(--gold-light);
+    padding: 3px 10px; border-radius: 2px; margin-bottom: 14px;
+  }
+  .detail-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 46px); font-weight: 900;
+    line-height: 1.1; margin-bottom: 8px; font-style: italic;
+  }
+  .detail-author { font-size: 16px; color: #b0a898; margin-bottom: 4px; }
+  .detail-author span { color: var(--gold-light); font-weight: 600; }
+  .detail-meta {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: #7a7060;
+    margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap;
+  }
+  .detail-content { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  /* ── TABS ── */
+  .detail-tabs {
+    display: flex; gap: 0; margin-bottom: 32px;
+    border-bottom: 2px solid var(--border); overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .detail-tabs::-webkit-scrollbar { display: none; }
+  .dtab {
+    flex-shrink: 0; background: none; border: none;
+    padding: 12px 18px; font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    cursor: pointer; position: relative; transition: color 0.2s;
+    white-space: nowrap;
+  }
+  .dtab:hover { color: var(--ink); }
+  .dtab.active { color: var(--gold); font-weight: 600; }
+  .dtab.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+    height: 2px; background: var(--gold);
+  }
+  .dpanel { display: none; animation: fadeUp 0.3s ease; }
+  .dpanel.active { display: block; }
+
+  /* ── SUMMARY ── */
+  .summary-text { font-size: 15px; line-height: 1.9; color: #2a2520; }
+  .summary-text p { margin-bottom: 16px; }
+  .summary-text p:last-child { margin-bottom: 0; }
+
+  /* ── THEMES ── */
+  .themes-list { display: flex; flex-direction: column; gap: 12px; }
+  .theme-card {
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+  }
+  .theme-card-header {
+    width: 100%; background: none; border: none; padding: 16px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; text-align: left; gap: 12px; transition: background 0.2s;
+  }
+  .theme-card-header:hover { background: var(--highlight); }
+  .theme-card-header h3 {
+    font-family: 'Playfair Display', serif; font-size: 15px;
+    font-weight: 700; color: var(--ink);
+  }
+  .theme-arrow {
+    width: 22px; height: 22px; border-radius: 50%; background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; flex-shrink: 0; transition: transform 0.25s, background 0.2s;
+  }
+  .theme-card.open .theme-arrow { transform: rotate(180deg); background: var(--gold); color: white; }
+  .theme-detail {
+    display: none; padding: 14px 18px 18px; font-size: 14px;
+    line-height: 1.85; color: #3a3530; border-top: 1px solid var(--border);
+  }
+  .theme-card.open .theme-detail { display: block; }
+  .theme-detail p { margin-bottom: 12px; }
+  .theme-detail p:last-child { margin-bottom: 0; }
+
+  /* ── QUOTES ── */
+  .quotes-list { display: flex; flex-direction: column; gap: 18px; }
+  .quote-card {
+    background: var(--highlight); border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0; padding: 20px 22px;
+  }
+  .quote-text {
+    font-family: 'Playfair Display', serif; font-size: 16px;
+    font-style: italic; color: var(--ink); line-height: 1.65; margin-bottom: 12px;
+  }
+  .quote-sig-label {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px;
+  }
+  .quote-significance { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+  /* ── QUESTIONS ── */
+  .questions-list {
+    display: flex; flex-direction: column; gap: 8px; counter-reset: q-counter;
+  }
+  .question-item {
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: 6px; padding: 14px 16px 14px 50px;
+    font-size: 14px; color: var(--ink); line-height: 1.5;
+    position: relative; counter-increment: q-counter;
+  }
+  .question-item::before {
+    content: counter(q-counter); position: absolute; left: 14px; top: 50%;
+    transform: translateY(-50%); font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 600; color: white; background: var(--rust);
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── REMEMBER ── */
+  .remember-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px;
+  }
+  .remember-item {
+    background: var(--card-bg); border: 1.5px solid var(--border);
+    border-radius: 6px; padding: 12px 14px 12px 38px;
+    font-size: 13px; color: var(--ink); line-height: 1.5; position: relative;
+  }
+  .remember-item::before {
+    content: '★'; position: absolute; left: 12px; top: 12px;
+    color: var(--gold); font-size: 13px;
+  }
+
+  /* ── NOT FOUND ── */
+  .not-found { text-align: center; padding: 80px 24px; }
+  .not-found h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 12px; }
+  .not-found p { color: var(--muted); font-size: 15px; }
+
+  @media (max-width: 600px) {
+    .detail-hero-inner { padding: 24px 18px 24px; }
+    .detail-content { padding: 28px 16px 60px; }
+    .remember-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="detail-hero">
+  <div class="detail-hero-inner" id="heroArea">
+    <a class="back-btn" href="index.html">← Back to Syllabus</a>
+    <div id="heroContent"></div>
+  </div>
+  <div class="header-rule"></div>
+</div>
+
+<div class="detail-content" id="detailContent"></div>
+
+<script src="texts.js"></script>
+<script>
+const params  = new URLSearchParams(window.location.search);
+const textId  = params.get('id');
+const text    = textId ? TEXTS[textId] : null;
+
+const heroContent   = document.getElementById('heroContent');
+const detailContent = document.getElementById('detailContent');
+
+if (!text) {
+  heroContent.innerHTML = '';
+  detailContent.innerHTML = `
+    <div class="not-found">
+      <h2>Text not found</h2>
+      <p>This text does not have a detail page yet, or the ID is incorrect.</p>
+      <p style="margin-top:12px;"><a href="index.html" style="color:var(--gold)">← Return to Syllabus</a></p>
+    </div>`;
+} else {
+  document.title = text.title + ' — NU English';
+
+  // ── HERO ──
+  heroContent.innerHTML = `
+    <div class="detail-type-badge">${text.type} &nbsp;·&nbsp; Paper ${text.paper}</div>
+    <div class="detail-title">${text.title}</div>
+    <div class="detail-author">by <span>${text.author}</span></div>
+    <div class="detail-meta">
+      <span>📅 ${text.year}</span>
+      <span>📚 ${text.paperTitle}</span>
+    </div>`;
+
+  // ── SUMMARY HTML ──
+  function renderSummary(text) {
+    const paras = text.split(/\n\n+/).filter(p => p.trim());
+    return '<div class="summary-text">' + paras.map(p => '<p>' + p.trim() + '</p>').join('') + '</div>';
+  }
+
+  // ── THEMES HTML ──
+  function renderThemes(themes) {
+    return '<div class="themes-list">' + themes.map((t, i) => {
+      const paras = (t.detail || '').split(/\n\n+/).filter(p => p.trim());
+      const detailHtml = paras.map(p => '<p>' + p.trim() + '</p>').join('');
+      return `
+        <div class="theme-card" id="theme-${i}">
+          <button class="theme-card-header" onclick="toggleTheme(${i})">
+            <h3>${t.title}</h3>
+            <div class="theme-arrow">▾</div>
+          </button>
+          <div class="theme-detail">${detailHtml}</div>
+        </div>`;
+    }).join('') + '</div>';
+  }
+
+  // ── QUOTES HTML ──
+  function renderQuotes(quotes) {
+    return '<div class="quotes-list">' + quotes.map(q => `
+      <div class="quote-card">
+        <div class="quote-text">"${q.text}"</div>
+        <div class="quote-sig-label">Significance</div>
+        <div class="quote-significance">${q.sig || q.significance || ''}</div>
+      </div>`).join('') + '</div>';
+  }
+
+  // ── QUESTIONS HTML ──
+  function renderQuestions(qs) {
+    return '<div class="questions-list">' + qs.map(q => `<div class="question-item">${q}</div>`).join('') + '</div>';
+  }
+
+  // ── REMEMBER HTML ──
+  function renderRemember(pts) {
+    return '<div class="remember-grid">' + pts.map(r => `<div class="remember-item">${r}</div>`).join('') + '</div>';
+  }
+
+  // ── BUILD TABBED PAGE ──
+  detailContent.innerHTML = `
+    <nav class="detail-tabs">
+      <button class="dtab active" onclick="switchDTab(this,'dsummary')">📖 Summary</button>
+      <button class="dtab" onclick="switchDTab(this,'dthemes')">🌿 Key Themes</button>
+      <button class="dtab" onclick="switchDTab(this,'dquotes')">✦ Quotations</button>
+      <button class="dtab" onclick="switchDTab(this,'dquestions')">📝 Exam Questions</button>
+      <button class="dtab" onclick="switchDTab(this,'dremember')">⭐ Key Facts</button>
+    </nav>
+
+    <div class="dpanel active" id="dsummary">
+      <div class="section-label">Plot / Argument Summary</div>
+      <div class="section-title" class="detail-section-title">Full Summary</div>
+      ${renderSummary(text.summary)}
+    </div>
+
+    <div class="dpanel" id="dthemes">
+      <div class="section-label">Themes &amp; Analysis</div>
+      <div class="section-title" class="detail-section-title">Key Themes — click to expand</div>
+      ${renderThemes(text.themes)}
+    </div>
+
+    <div class="dpanel" id="dquotes">
+      <div class="section-label">Textual Evidence</div>
+      <div class="section-title" class="detail-section-title">Important Quotations</div>
+      ${renderQuotes(text.quotes)}
+    </div>
+
+    <div class="dpanel" id="dquestions">
+      <div class="section-label">Exam Preparation</div>
+      <div class="section-title" class="detail-section-title">Important Exam Questions</div>
+      ${renderQuestions(text.importantQuestions)}
+    </div>
+
+    <div class="dpanel" id="dremember">
+      <div class="section-label">Last-Minute Revision</div>
+      <div class="section-title" class="detail-section-title">Key Facts to Remember</div>
+      ${renderRemember(text.rememberPoints)}
+    </div>`;
+}
+
+function switchDTab(btn, id) {
+  document.querySelectorAll('.dtab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.dpanel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  // Mobile: scroll active tab into view
+  btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  // Mobile: scroll to top of content panel
+  if (window.innerWidth < 769) {
+    const tabs = document.querySelector('.detail-tabs');
+    if (tabs) window.scrollTo({ top: tabs.offsetTop - 8, behavior: 'smooth' });
+  }
+}
+
+function toggleTheme(i) {
+  document.getElementById('theme-' + i).classList.toggle('open');
+}
+</script>
+</body>
+</html>
